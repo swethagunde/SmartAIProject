@@ -1,0 +1,5 @@
+import Project from '../models/Project.js';
+import SavedProject from '../models/SavedProject.js';
+export async function saveProject(req, res) { const exists = await Project.exists({ _id: req.body.projectId }); if (!exists) return res.status(404).json({ message: 'Project not found.' }); const saved = await SavedProject.findOneAndUpdate({ userId: req.user._id, projectId: req.body.projectId }, { $setOnInsert: { userId: req.user._id, projectId: req.body.projectId } }, { new: true, upsert: true }); res.status(201).json({ saved }); }
+export async function listSaved(req, res) { const projects = await SavedProject.find({ userId: req.user._id }).populate('projectId').sort({ savedAt: -1 }); res.json({ savedProjects: projects }); }
+export async function removeSaved(req, res) { const result = await SavedProject.deleteOne({ _id: req.params.id, userId: req.user._id }); if (!result.deletedCount) return res.status(404).json({ message: 'Saved project not found.' }); res.json({ message: 'Saved project removed.' }); }

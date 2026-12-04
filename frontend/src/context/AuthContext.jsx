@@ -1,0 +1,5 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import api from '../services/api';
+const AuthContext = createContext(null);
+export function AuthProvider({ children }) { const [user, setUser] = useState(null); const [ready, setReady] = useState(false); useEffect(() => { const expire = () => setUser(null); window.addEventListener('auth-expired', expire); const token = localStorage.getItem('smartproject-token'); if (!token) { setReady(true); return () => window.removeEventListener('auth-expired', expire); } api.get('/auth/me').then(r => setUser(r.data.user)).catch(() => localStorage.removeItem('smartproject-token')).finally(() => setReady(true)); return () => window.removeEventListener('auth-expired', expire); }, []); const signIn = data => { localStorage.setItem('smartproject-token', data.token); setUser(data.user); }; const signOut = () => { window.google?.accounts?.id?.disableAutoSelect?.(); localStorage.removeItem('smartproject-token'); setUser(null); }; return <AuthContext.Provider value={{ user, ready, signIn, signOut }}>{children}</AuthContext.Provider>; }
+export const useAuth = () => useContext(AuthContext);
