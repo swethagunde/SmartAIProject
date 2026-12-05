@@ -13,7 +13,7 @@ const googleClient = new OAuth2Client({
 
 const tokenFor = user => {
   if (!process.env.JWT_SECRET) {
-    const error = new Error('JWT_SECRET is not configured. Add it to backend/.env and restart the server.');
+    const error = new Error('JWT_SECRET is not configured. Add it to the project root .env file and restart the server.');
     error.status = 503;
     throw error;
   }
@@ -64,7 +64,7 @@ export async function login(req, res) {
 export async function googleLogin(req, res) {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   if (!clientId || /^(your_|replace_|add_)/i.test(clientId)) {
-    const error = new Error('Google sign-in is not configured. Set GOOGLE_CLIENT_ID in backend/.env.');
+    const error = new Error('Google sign-in is not configured. Set GOOGLE_CLIENT_ID in the project root .env file.');
     error.status = 503;
     throw error;
   }
@@ -80,7 +80,7 @@ export async function googleLogin(req, res) {
     const reason = String(error?.message || '');
     if (/Wrong recipient|audience/i.test(reason)) {
       console.warn('[auth/google] Token rejected: audience mismatch.');
-      return res.status(401).json({ message: 'Google returned a token for a different OAuth client. Check that both .env files use the same Web client ID, then restart both servers.' });
+      return res.status(401).json({ message: 'Google returned a token for a different OAuth client. Set GOOGLE_CLIENT_ID and VITE_GOOGLE_CLIENT_ID to the same Web client ID in the project root .env file, then restart the app.' });
     }
     if (/Token used too early|Token used too late|issued in the future/i.test(reason)) {
       console.warn('[auth/google] Token rejected: server clock is out of sync.');

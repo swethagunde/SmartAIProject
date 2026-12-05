@@ -34,7 +34,7 @@ export default function GoogleSignInButton({ onCredential }) {
   useEffect(() => {
     let active = true;
     if (!hasClientId) {
-      setMessage('Google sign-in needs VITE_GOOGLE_CLIENT_ID in frontend/.env.');
+      setMessage('Google sign-in needs VITE_GOOGLE_CLIENT_ID in the project root .env file.');
       return () => { active = false; };
     }
 

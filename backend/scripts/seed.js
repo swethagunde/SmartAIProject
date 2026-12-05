@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../config/loadEnv.js';
 import mongoose from 'mongoose';
 import Project from '../models/Project.js';
 const rows = [
@@ -34,6 +34,6 @@ const rows = [
 ['Greenhouse Sensor Dashboard','Agriculture Technology','Advanced','ESP32, MQTT, React','C++, IoT, data visualization','Tracks simulated greenhouse conditions and shows threshold alerts.']
 ];
 const projects = rows.map(([title, category, difficulty, technologies, requiredSkills, description], i) => ({ title, category, difficulty, technologies: technologies.split(', '), requiredSkills: requiredSkills.split(', '), description, abstract: `${title} is a ${difficulty.toLowerCase()} college project in ${category.toLowerCase()}. It gives students a practical way to explore ${technologies} while addressing a useful real-world need.`, objectives: [`Build a working ${title.toLowerCase()} prototype`, 'Apply core concepts from the selected technology stack', 'Document outcomes and limitations'], modules: ['User interface and input', 'Core processing and validation', 'Data storage or integration', 'Results dashboard', 'Testing and documentation'], estimatedDuration: difficulty === 'Beginner' ? '4-6 weeks' : difficulty === 'Intermediate' ? '8-10 weeks' : '12-14 weeks', expectedOutcomes: ['Working academic prototype', 'Technical documentation', 'Demonstration and evaluation'], learningRoadmap: ['Review prerequisites and scope', 'Design data and screens', 'Build a small end-to-end prototype', 'Add features in short iterations', 'Test with sample data', 'Document and present'] }));
-try { if (!process.env.MONGO_URI) throw new Error('Set MONGO_URI in backend/.env first.'); await mongoose.connect(process.env.MONGO_URI); await Project.deleteMany({}); await Project.insertMany(projects); console.log(`Seeded ${projects.length} projects.`); }
+try { if (!process.env.MONGO_URI) throw new Error('Set MONGO_URI in the project root .env file first.'); await mongoose.connect(process.env.MONGO_URI); await Project.deleteMany({}); await Project.insertMany(projects); console.log(`Seeded ${projects.length} projects.`); }
 catch (error) { console.error(`Seed failed: ${error.message}`); process.exitCode = 1; }
 finally { await mongoose.disconnect(); }

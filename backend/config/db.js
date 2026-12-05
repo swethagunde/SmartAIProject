@@ -1,8 +1,18 @@
 import mongoose from 'mongoose';
 
+let connecting;
+
 export async function connectDB() {
-  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is missing. Configure backend/.env before starting the server.');
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is missing. Configure the project root .env file before starting the server.');
+  if (connecting) return connecting;
+
   mongoose.set('strictQuery', true);
-  await mongoose.connect(process.env.MONGO_URI);
-  console.log(`MongoDB connected: ${mongoose.connection.host}`);
+  connecting = mongoose.connect(process.env.MONGO_URI)
+    .then(connection => {
+      console.log(`MongoDB connected: ${mongoose.connection.host}`);
+      return connection;
+    })
+    .finally(() => { connecting = undefined; });
+  return connecting;
 }

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './config/loadEnv.js';
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
@@ -24,10 +24,15 @@ app.get('/api/health', (req, res) => res.json({
   ai: aiStatus()
 }));
 app.use('/api', (req, res, next) => {
-  if (req.path === '/ai/chat' || databaseConnected()) return next();
-  return res.status(503).json({
-    message: 'SmartProject AI cannot reach MongoDB. Check MONGO_URI and the MongoDB Atlas IP Access List, then restart the app.'
-  });
+  if (req.path === '/ai/chat') return next();
+  connectDB()
+    .then(() => next())
+    .catch(error => {
+      console.error(`Database connection failed: ${error.message}`);
+      res.status(503).json({
+        message: 'SmartProject AI cannot reach MongoDB. Check MONGO_URI and the MongoDB Atlas IP Access List, then try again.'
+      });
+    });
 });
 app.use('/api', api);
 app.use(notFound);

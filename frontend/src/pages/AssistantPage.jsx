@@ -126,7 +126,7 @@ export function AssistantPage() {
             </div>
 
             {backendStatus === 'online' && (!aiReady || demoMode) && (
-              <div className="assistant-setup-note"><FiCheck/><span>Temporary demo replies are on. Add a valid, authorized <code>OPENAI_API_KEY</code> to <code>backend/.env</code> for full AI answers.</span></div>
+              <div className="assistant-setup-note"><FiCheck/><span>Temporary demo replies are on. Add a valid, authorized <code>OPENAI_API_KEY</code> to the project root <code>.env</code> for full AI answers.</span></div>
             )}
             {backendStatus === 'offline' && (
               <div className="assistant-setup-note is-error"><FiMessageCircle/><span>Start the app with <code>npm run dev</code> to connect the assistant to its backend.</span></div>
